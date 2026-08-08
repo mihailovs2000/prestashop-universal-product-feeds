@@ -187,11 +187,13 @@ class UniversalFeedsProductFeedGenerator
             $writer->startElement('item');
             $writer->writeElement('name', $this->limit($item['title'], 200));
             $writer->writeElement('link', $this->limit($item['link'], 500));
-            $writer->writeElement('price', number_format($item['sale_price'], 2, '.', ''));
-            if ($item['image_link'] !== '') {
+            if ($this->channel !== 'ceno') {
+                $writer->writeElement('price', number_format($item['sale_price'], 2, '.', ''));
+            }
+            if ($item['image_link'] !== '' && $this->channel !== 'ceno') {
                 $writer->writeElement('image', $this->limit($item['image_link'], 500));
             }
-            if ($item['category_full'] !== '') {
+            if ($item['category_full'] !== '' && $this->channel !== 'ceno') {
                 if ($this->channel === 'kurpirkt') {
                     $writer->writeElement('category', $this->limit($item['category'], 200));
                 }
@@ -207,7 +209,7 @@ class UniversalFeedsProductFeedGenerator
                 $writer->writeElement('in_stock', (string) $item['quantity']);
                 $this->writeOptionalElement($writer, 'delivery_cost_riga', $this->module->getChannelConfig('kurpirkt', 'DELIVERY_COST_RIGA', ''));
                 $writer->writeElement('used', (int) $this->module->getChannelConfig('kurpirkt', 'USED', 0) ? '1' : '0');
-            } else {
+            } elseif ($this->channel === 'salidzini') {
                 if ($item['brand'] !== '') {
                     $writer->writeElement('brand', $item['brand']);
                 }
@@ -221,6 +223,44 @@ class UniversalFeedsProductFeedGenerator
                 $this->writeOptionalElement($writer, 'service_fee', $this->module->getChannelConfig('salidzini', 'SERVICE_FEE', ''));
                 $writer->writeElement('used', (int) $this->module->getChannelConfig('salidzini', 'USED', 0) ? '1' : '0');
                 $writer->writeElement('adult', (int) $this->module->getChannelConfig('salidzini', 'ADULT', 0) ? 'yes' : 'no');
+            } else {
+                // Ceno.lv requires regular and sale prices to be separate and
+                // asks unsupported delivery methods to remain as empty tags.
+                $category = $item['category'];
+                $categoryFull = $item['category_full'];
+                $categoryLink = $item['category_link'];
+                if ($categoryFull === '') {
+                    $categoryFull = $this->sanitize($this->module->getChannelConfig('ceno', 'DEFAULT_CATEGORY', ''));
+                    $category = $categoryFull;
+                    $categoryLink = '';
+                }
+                $writer->writeElement('price', number_format($item['regular_price'], 2, '.', ''));
+                if ($item['sale_price'] < $item['regular_price'] - 0.005) {
+                    $writer->writeElement('price_sale', number_format($item['sale_price'], 2, '.', ''));
+                }
+                $writer->writeElement('image', $this->limit($item['image_link'], 500));
+                $writer->writeElement('manufacturer', $this->limit($item['brand'], 200));
+                $writer->writeElement('model', $this->limit($item['reference'], 200));
+                $writer->writeElement('category', $this->limit($category, 200));
+                $writer->writeElement('category_full', $this->limit($categoryFull, 300));
+                $writer->writeElement('category_link', $this->limit($categoryLink, 500));
+                $writer->writeElement('in_stock', (string) $item['quantity']);
+                $writer->writeElement('ean', $item['gtin']);
+                $writer->writeElement('used', (int) $this->module->getChannelConfig('ceno', 'USED', 0) ? '1' : '0');
+                foreach (array(
+                    'delivery_cost_riga' => 'DELIVERY_COST_RIGA',
+                    'delivery_latvija' => 'DELIVERY_LATVIJA',
+                    'delivery_latvijas_pasts' => 'DELIVERY_LATVIJAS_PASTS',
+                    'delivery_dpd_paku_bode' => 'DELIVERY_DPD_PAKU_BODE',
+                    'delivery_pasta_stacija' => 'DELIVERY_PASTA_STACIJA',
+                    'delivery_omniva' => 'DELIVERY_OMNIVA',
+                    'delivery_circlek' => 'DELIVERY_CIRCLEK',
+                    'delivery_venipak' => 'DELIVERY_VENIPAK',
+                    'delivery_days_riga' => 'DELIVERY_DAYS_RIGA',
+                    'delivery_days_latvija' => 'DELIVERY_DAYS_LATVIJA',
+                ) as $tag => $setting) {
+                    $writer->writeElement($tag, $this->sanitize($this->module->getChannelConfig('ceno', $setting, '')));
+                }
             }
             $writer->endElement();
             ++$this->exported;

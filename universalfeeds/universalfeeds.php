@@ -13,14 +13,14 @@ class UniversalFeeds extends Module
     const USE_REFERENCE_AS_MPN = 'UPF_REFERENCE_AS_MPN';
     const GOOGLE_CATEGORY_MAP = 'UPF_GOOGLE_CATEGORY_MAP';
 
-    private $channels = array('google', 'meta', 'kurpirkt', 'salidzini');
+    private $channels = array('google', 'meta', 'kurpirkt', 'salidzini', 'ceno');
     private $errors = array();
 
     public function __construct()
     {
         $this->name = 'universalfeeds';
         $this->tab = 'advertising_marketing';
-        $this->version = '1.0.0';
+        $this->version = '1.1.0';
         $this->author = 'mihailovs2000';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -29,7 +29,7 @@ class UniversalFeeds extends Module
         parent::__construct();
 
         $this->displayName = $this->l('Universal Product Feeds');
-        $this->description = $this->l('Google, Meta, KurPirkt and Salidzini product feeds with one universal configuration.');
+        $this->description = $this->l('Google, Meta, KurPirkt, Salidzini and Ceno product feeds with one universal configuration.');
         $this->confirmUninstall = $this->l('Remove the module configuration and generated feed cache?');
     }
 
@@ -222,6 +222,17 @@ class UniversalFeeds extends Module
         $defaults[$this->channelKey('salidzini', 'SERVICE_FEE')] = '';
         $defaults[$this->channelKey('salidzini', 'USED')] = 0;
         $defaults[$this->channelKey('salidzini', 'ADULT')] = 0;
+        foreach (array(
+            'DELIVERY_COST_RIGA', 'DELIVERY_LATVIJA', 'DELIVERY_LATVIJAS_PASTS',
+            'DELIVERY_DPD_PAKU_BODE', 'DELIVERY_PASTA_STACIJA', 'DELIVERY_OMNIVA',
+            'DELIVERY_CIRCLEK', 'DELIVERY_VENIPAK'
+        ) as $field) {
+            $defaults[$this->channelKey('ceno', $field)] = '';
+        }
+        $defaults[$this->channelKey('ceno', 'DELIVERY_DAYS_RIGA')] = '';
+        $defaults[$this->channelKey('ceno', 'DELIVERY_DAYS_LATVIJA')] = '';
+        $defaults[$this->channelKey('ceno', 'DEFAULT_CATEGORY')] = '';
+        $defaults[$this->channelKey('ceno', 'USED')] = 0;
 
         return $defaults;
     }
@@ -313,6 +324,34 @@ class UniversalFeeds extends Module
         $settings[$this->channelKey('salidzini', 'USED')] = (int) (bool) Tools::getValue($this->channelKey('salidzini', 'USED'), 0);
         $settings[$this->channelKey('salidzini', 'ADULT')] = (int) (bool) Tools::getValue($this->channelKey('salidzini', 'ADULT'), 0);
 
+        $eurCurrencyId = (int) Currency::getIdByIsoCode('EUR');
+        if ((int) $settings[$this->channelKey('ceno', 'CURRENCY')] !== $eurCurrencyId) {
+            $this->errors[] = $this->l('Ceno.lv prices must use EUR.');
+        }
+        foreach (array(
+            'DELIVERY_COST_RIGA', 'DELIVERY_LATVIJA', 'DELIVERY_LATVIJAS_PASTS',
+            'DELIVERY_DPD_PAKU_BODE', 'DELIVERY_PASTA_STACIJA', 'DELIVERY_OMNIVA',
+            'DELIVERY_CIRCLEK', 'DELIVERY_VENIPAK'
+        ) as $field) {
+            $settings[$this->channelKey('ceno', $field)] = $this->validateOptionalMoney(
+                Tools::getValue($this->channelKey('ceno', $field), ''),
+                $this->l('Invalid Ceno.lv delivery price.')
+            );
+        }
+        foreach (array('DELIVERY_DAYS_RIGA', 'DELIVERY_DAYS_LATVIJA') as $field) {
+            $settings[$this->channelKey('ceno', $field)] = $this->validateOptionalInteger(
+                Tools::getValue($this->channelKey('ceno', $field), ''),
+                0,
+                90,
+                $this->l('Ceno.lv delivery days must be between 0 and 90.')
+            );
+        }
+        $settings[$this->channelKey('ceno', 'DEFAULT_CATEGORY')] = $this->cleanText(
+            Tools::getValue($this->channelKey('ceno', 'DEFAULT_CATEGORY'), ''),
+            255
+        );
+        $settings[$this->channelKey('ceno', 'USED')] = (int) (bool) Tools::getValue($this->channelKey('ceno', 'USED'), 0);
+
         if ($this->errors) {
             return false;
         }
@@ -332,6 +371,7 @@ class UniversalFeeds extends Module
             'meta' => 'Meta / Facebook Catalog',
             'kurpirkt' => 'KurPirkt.lv',
             'salidzini' => 'Salidzini.lv',
+            'ceno' => 'Ceno.lv',
         );
         $languages = Language::getLanguages(true);
         $currencies = Currency::getCurrencies(false, true, true);
@@ -386,6 +426,18 @@ class UniversalFeeds extends Module
             'upf_salidzini_service_fee_key' => $this->channelKey('salidzini', 'SERVICE_FEE'),
             'upf_salidzini_used_key' => $this->channelKey('salidzini', 'USED'),
             'upf_salidzini_adult_key' => $this->channelKey('salidzini', 'ADULT'),
+            'upf_ceno_delivery_cost_riga_key' => $this->channelKey('ceno', 'DELIVERY_COST_RIGA'),
+            'upf_ceno_delivery_latvija_key' => $this->channelKey('ceno', 'DELIVERY_LATVIJA'),
+            'upf_ceno_delivery_latvijas_pasts_key' => $this->channelKey('ceno', 'DELIVERY_LATVIJAS_PASTS'),
+            'upf_ceno_delivery_dpd_key' => $this->channelKey('ceno', 'DELIVERY_DPD_PAKU_BODE'),
+            'upf_ceno_delivery_pasta_stacija_key' => $this->channelKey('ceno', 'DELIVERY_PASTA_STACIJA'),
+            'upf_ceno_delivery_omniva_key' => $this->channelKey('ceno', 'DELIVERY_OMNIVA'),
+            'upf_ceno_delivery_circlek_key' => $this->channelKey('ceno', 'DELIVERY_CIRCLEK'),
+            'upf_ceno_delivery_venipak_key' => $this->channelKey('ceno', 'DELIVERY_VENIPAK'),
+            'upf_ceno_delivery_days_riga_key' => $this->channelKey('ceno', 'DELIVERY_DAYS_RIGA'),
+            'upf_ceno_delivery_days_latvija_key' => $this->channelKey('ceno', 'DELIVERY_DAYS_LATVIJA'),
+            'upf_ceno_default_category_key' => $this->channelKey('ceno', 'DEFAULT_CATEGORY'),
+            'upf_ceno_used_key' => $this->channelKey('ceno', 'USED'),
         ));
 
         return $this->display(__FILE__, 'views/templates/admin/configure.tpl');

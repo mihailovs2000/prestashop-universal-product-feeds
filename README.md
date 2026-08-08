@@ -5,13 +5,14 @@ An open-source, admin-installable PrestaShop module that publishes independent p
 - Google Merchant Center;
 - Meta / Facebook Catalog and Instagram;
 - KurPirkt.lv;
-- Salidzini.lv.
+- Salidzini.lv;
+- Ceno.lv.
 
 The module generates standards-based feed URLs. It does not require a PrestaShop subscription, a cloud relay, an OAuth connection, or access to customer/order data.
 
 ## Why one module
 
-All four destinations use the same catalog facts: localized product copy, canonical product and category URLs, prices, availability, variants, images, brand and identifiers. A shared generator prevents the channels from disagreeing while every destination still has its own enable switch, language, currency and channel-specific fields.
+All five destinations use the same catalog facts: localized product copy, canonical product and category URLs, prices, availability, variants, images, brand and identifiers. A shared generator prevents the channels from disagreeing while every destination still has its own enable switch, language, currency and channel-specific fields.
 
 ## Features
 
@@ -22,6 +23,8 @@ All four destinations use the same catalog facts: localized product copy, canoni
 - Google-compatible Meta catalog RSS with Meta inventory/category fields;
 - exact KurPirkt `<root><item>` structure;
 - exact Salidzini `<root><item>` structure and optional delivery/service fields;
+- dedicated Ceno.lv `<root><item>` structure with regular/sale prices, category hierarchy and its complete published delivery field set;
+- configurable Ceno.lv fallback category for products assigned only to the catalog home/root;
 - variants exported as separate items with stable IDs and `item_group_id`;
 - real catalog language and currency selection per channel;
 - tax-inclusive regular/sale prices calculated by PrestaShop;
@@ -39,7 +42,7 @@ All four destinations use the same catalog facts: localized product copy, canoni
 
 ## Installation
 
-1. Download `universalfeeds-1.0.0.zip` from the latest release.
+1. Download `universalfeeds-1.1.0.zip` from the latest release.
 2. Open **Modules > Module Manager > Upload a module**.
 3. Upload and install the ZIP.
 4. Open **Universal Product Feeds > Configure**.
@@ -50,7 +53,7 @@ Each URL includes a long random token. The feed remains publicly fetchable by th
 
 ## Feed behaviour
 
-Only active, orderable products with a positive current price are exported. Google and Meta entries without an image are skipped because their base catalog specifications require an image. KurPirkt and Salidzini may receive products without an image because their image field is optional.
+Only active, orderable products with a positive current price are exported. Google and Meta entries without an image are skipped because their base catalog specifications require an image. KurPirkt, Salidzini and Ceno may receive products without an image when the destination permits it.
 
 When variants are enabled, each product combination receives a stable ID such as `p42-a107`; the parent is `p42`. Prices, stock, identifiers, images and product links are calculated for the exact combination.
 
@@ -60,12 +63,13 @@ The feed follows Google's current [RSS 2.0 product data source format](https://s
 
 This module publishes catalog data only. It intentionally does not create advertising campaigns, inject Meta Pixel, send Conversions API events, or obtain Merchant Center/Meta account permissions.
 
-## KurPirkt and Salidzini
+## KurPirkt, Salidzini and Ceno
 
 The generated XML follows the public merchant specifications:
 
 - [KurPirkt merchant XML example](https://www.kurpirkt.lv/rus/veikaliem.php)
 - [Salidzini merchant XML specification](https://www.salidzini.lv/shops_info.php)
+- [Ceno.lv XML specification](https://ceno.lv/pages/xml-file)
 
 Prices must match the landing page. Configure delivery costs only when the same terms are visible and genuinely available to customers.
 
@@ -100,6 +104,7 @@ Validate an exported feed:
 ```bash
 php tests/validate-feed.php google path/to/google-products.xml
 php tests/validate-feed.php salidzini path/to/salidzini-products.xml
+php tests/validate-feed.php ceno path/to/ceno-products.xml
 ```
 
 ## Security

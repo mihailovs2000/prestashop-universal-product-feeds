@@ -3,7 +3,7 @@
     <i class="icon-rss"></i> {l s='Universal Product Feeds' mod='universalfeeds'}
   </div>
   <p class="help-block">
-    {l s='One module provides independent, token-protected product feeds for Google Merchant Center, Meta/Facebook Catalog, KurPirkt.lv and Salidzini.lv.' mod='universalfeeds'}
+    {l s='One module provides independent, token-protected product feeds for Google Merchant Center, Meta/Facebook Catalog, KurPirkt.lv, Salidzini.lv and Ceno.lv.' mod='universalfeeds'}
   </p>
 
   <div class="row upf-feed-grid">
@@ -211,6 +211,70 @@
               <input type="checkbox" name="{$upf_salidzini_adult_key|escape:'htmlall':'UTF-8'}" value="1" {if $upf_values[$upf_salidzini_adult_key]}checked{/if}>
               {l s='Adult products' mod='universalfeeds'}
             </label>
+          </div>
+        </div>
+      {elseif $channel.key == 'ceno'}
+        <div class="form-group">
+          <label class="control-label col-lg-3">{l s='Fallback category' mod='universalfeeds'}</label>
+          <div class="col-lg-6">
+            <input type="text" name="{$upf_ceno_default_category_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_ceno_default_category_key]|escape:'htmlall':'UTF-8'}" maxlength="255">
+            <p class="help-block">{l s='Used only for products that are not assigned to a public catalog category.' mod='universalfeeds'}</p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label col-lg-3">{l s='Ceno.lv delivery prices' mod='universalfeeds'}</label>
+          <div class="col-lg-2">
+            <input type="text" name="{$upf_ceno_delivery_cost_riga_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_ceno_delivery_cost_riga_key]|escape:'htmlall':'UTF-8'}" placeholder="3.50">
+            <p class="help-block">{l s='Maximum delivery price in Riga' mod='universalfeeds'}</p>
+          </div>
+          <div class="col-lg-2">
+            <input type="text" name="{$upf_ceno_delivery_latvija_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_ceno_delivery_latvija_key]|escape:'htmlall':'UTF-8'}" placeholder="6.05">
+            <p class="help-block">{l s='Maximum delivery price in Latvia' mod='universalfeeds'}</p>
+          </div>
+          <div class="col-lg-2">
+            <input type="text" name="{$upf_ceno_delivery_latvijas_pasts_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_ceno_delivery_latvijas_pasts_key]|escape:'htmlall':'UTF-8'}" placeholder="6.05">
+            <p class="help-block">{l s='Latvijas Pasts delivery' mod='universalfeeds'}</p>
+          </div>
+          <div class="col-lg-2">
+            <input type="text" name="{$upf_ceno_delivery_omniva_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_ceno_delivery_omniva_key]|escape:'htmlall':'UTF-8'}" placeholder="3.50">
+            <p class="help-block">{l s='Omniva delivery' mod='universalfeeds'}</p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label col-lg-3">{l s='Other Ceno.lv delivery methods' mod='universalfeeds'}</label>
+          <div class="col-lg-2">
+            <input type="text" name="{$upf_ceno_delivery_dpd_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_ceno_delivery_dpd_key]|escape:'htmlall':'UTF-8'}">
+            <p class="help-block">DPD Pickup</p>
+          </div>
+          <div class="col-lg-2">
+            <input type="text" name="{$upf_ceno_delivery_pasta_stacija_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_ceno_delivery_pasta_stacija_key]|escape:'htmlall':'UTF-8'}">
+            <p class="help-block">Pasta Stacija</p>
+          </div>
+          <div class="col-lg-2">
+            <input type="text" name="{$upf_ceno_delivery_circlek_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_ceno_delivery_circlek_key]|escape:'htmlall':'UTF-8'}">
+            <p class="help-block">Circle K</p>
+          </div>
+          <div class="col-lg-2">
+            <input type="text" name="{$upf_ceno_delivery_venipak_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_ceno_delivery_venipak_key]|escape:'htmlall':'UTF-8'}">
+            <p class="help-block">Venipak</p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label col-lg-3">{l s='Ceno.lv delivery time and flags' mod='universalfeeds'}</label>
+          <div class="col-lg-2">
+            <input type="number" min="0" max="90" name="{$upf_ceno_delivery_days_riga_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_ceno_delivery_days_riga_key]|escape:'htmlall':'UTF-8'}">
+            <p class="help-block">{l s='Business days in Riga' mod='universalfeeds'}</p>
+          </div>
+          <div class="col-lg-2">
+            <input type="number" min="0" max="90" name="{$upf_ceno_delivery_days_latvija_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_ceno_delivery_days_latvija_key]|escape:'htmlall':'UTF-8'}">
+            <p class="help-block">{l s='Business days in Latvia' mod='universalfeeds'}</p>
+          </div>
+          <div class="col-lg-4">
+            <label class="checkbox-inline">
+              <input type="checkbox" name="{$upf_ceno_used_key|escape:'htmlall':'UTF-8'}" value="1" {if $upf_values[$upf_ceno_used_key]}checked{/if}>
+              {l s='Products are used' mod='universalfeeds'}
+            </label>
+            <p class="help-block">{l s='Ceno.lv accepts prices only in EUR including VAT. Unsupported delivery methods are exported as empty tags.' mod='universalfeeds'}</p>
           </div>
         </div>
       {/if}

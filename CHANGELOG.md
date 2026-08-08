@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Added a dedicated Ceno.lv XML feed based on the published merchant format.
+- Added separate regular and sale prices, category hierarchy, identifiers, stock and configurable delivery fields for Ceno.lv.
+- Enforced EUR for Ceno.lv and extended the feed validator.
+- Added a configurable fallback category for otherwise uncategorized Ceno.lv products.
+
 ## 1.0.0
 
 - Initial universal PrestaShop module.
