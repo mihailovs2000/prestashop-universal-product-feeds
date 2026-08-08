@@ -1,0 +1,111 @@
+# Universal Product Feeds for PrestaShop
+
+An open-source, admin-installable PrestaShop module that publishes independent product feeds for:
+
+- Google Merchant Center;
+- Meta / Facebook Catalog and Instagram;
+- KurPirkt.lv;
+- Salidzini.lv.
+
+The module generates standards-based feed URLs. It does not require a PrestaShop subscription, a cloud relay, an OAuth connection, or access to customer/order data.
+
+## Why one module
+
+All four destinations use the same catalog facts: localized product copy, canonical product and category URLs, prices, availability, variants, images, brand and identifiers. A shared generator prevents the channels from disagreeing while every destination still has its own enable switch, language, currency and channel-specific fields.
+
+## Features
+
+- installable ZIP for **Modules > Module Manager > Upload a module**;
+- PrestaShop 1.7.8–9.x and PHP 7.2–8.5 compatible source;
+- multistore-aware configuration and cache files;
+- Google RSS 2.0 / Merchant Center namespace output;
+- Google-compatible Meta catalog RSS with Meta inventory/category fields;
+- exact KurPirkt `<root><item>` structure;
+- exact Salidzini `<root><item>` structure and optional delivery/service fields;
+- variants exported as separate items with stable IDs and `item_group_id`;
+- real catalog language and currency selection per channel;
+- tax-inclusive regular/sale prices calculated by PrestaShop;
+- manufacturer, valid GTIN, MPN/reference fallback and `identifier_exists` handling;
+- category paths plus optional per-category Google taxonomy mapping;
+- combination color, size and material detection across common Baltic/English/Russian group names;
+- main and up to ten additional product images;
+- stock/backorder handling and per-channel out-of-stock filtering;
+- optional shipping price and target country for Google/Meta;
+- optional UTM parameters without changing canonical storefront URLs;
+- random 192-bit access token with one-click rotation;
+- atomic file generation, locking, TTL cache, stale-on-error fallback, ETag and Last-Modified support;
+- XML parse verification before a new cache replaces the last valid feed;
+- no customer data, order data, tracking pixel, external JavaScript or remote module service.
+
+## Installation
+
+1. Download `universalfeeds-1.0.0.zip` from the latest release.
+2. Open **Modules > Module Manager > Upload a module**.
+3. Upload and install the ZIP.
+4. Open **Universal Product Feeds > Configure**.
+5. Select language/currency and enable only the required channels.
+6. Copy the generated URL into the corresponding merchant/catalog account.
+
+Each URL includes a long random token. The feed remains publicly fetchable by the configured sales platform, but its address is not guessable. Rotating the token immediately invalidates every previously supplied URL.
+
+## Feed behaviour
+
+Only active, orderable products with a positive current price are exported. Google and Meta entries without an image are skipped because their base catalog specifications require an image. KurPirkt and Salidzini may receive products without an image because their image field is optional.
+
+When variants are enabled, each product combination receives a stable ID such as `p42-a107`; the parent is `p42`. Prices, stock, identifiers, images and product links are calculated for the exact combination.
+
+## Google and Meta
+
+The feed follows Google's current [RSS 2.0 product data source format](https://support.google.com/merchants/answer/14987622) and [product data specification](https://support.google.com/merchants/answer/7052112). Meta accepts scheduled catalog data feeds and Google-style product data; the Meta endpoint adds inventory and Facebook category fields while keeping the same portable RSS structure.
+
+This module publishes catalog data only. It intentionally does not create advertising campaigns, inject Meta Pixel, send Conversions API events, or obtain Merchant Center/Meta account permissions.
+
+## KurPirkt and Salidzini
+
+The generated XML follows the public merchant specifications:
+
+- [KurPirkt merchant XML example](https://www.kurpirkt.lv/rus/veikaliem.php)
+- [Salidzini merchant XML specification](https://www.salidzini.lv/shops_info.php)
+
+Prices must match the landing page. Configure delivery costs only when the same terms are visible and genuinely available to customers.
+
+## Category mapping
+
+Enter one PrestaShop category ID and Google taxonomy value per line:
+
+```text
+# Vehicle care
+12=888
+27=Vehicles & Parts > Vehicle Parts & Accessories
+```
+
+For products inside nested categories, the deepest mapped parent wins. A channel-level fallback category can be configured separately for Google and Meta.
+
+## Build and validation
+
+PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+Linux/macOS:
+
+```bash
+./build.sh
+```
+
+Validate an exported feed:
+
+```bash
+php tests/validate-feed.php google path/to/google-products.xml
+php tests/validate-feed.php salidzini path/to/salidzini-products.xml
+```
+
+## Security
+
+See [SECURITY.md](SECURITY.md). Never commit merchant credentials or replace the generated token with a short value.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.2', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, xmlwriter
+      - name: Lint PHP
+        run: find universalfeeds tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Build installer
+        run: ./build.sh
+      - name: Verify installer layout
+        run: unzip -Z1 release/universalfeeds-1.0.0.zip | grep -qx 'universalfeeds/universalfeeds.php'
