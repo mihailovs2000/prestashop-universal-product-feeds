@@ -3,11 +3,18 @@ $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $moduleDirectory = Join-Path $repositoryRoot 'universalfeeds'
 $releaseDirectory = Join-Path $repositoryRoot 'release'
-$archivePath = Join-Path $releaseDirectory 'universalfeeds-1.0.0.zip'
+$moduleEntryPoint = Join-Path $moduleDirectory 'universalfeeds.php'
 
-if (-not (Test-Path -LiteralPath (Join-Path $moduleDirectory 'universalfeeds.php'))) {
+if (-not (Test-Path -LiteralPath $moduleEntryPoint)) {
     throw 'The universalfeeds module source is missing.'
 }
+
+$moduleSource = Get-Content -LiteralPath $moduleEntryPoint -Raw
+if ($moduleSource -notmatch "\`$this->version\s*=\s*'([^']+)'" ) {
+    throw 'Could not determine the module version.'
+}
+$version = $Matches[1]
+$archivePath = Join-Path $releaseDirectory "universalfeeds-$version.zip"
 
 New-Item -ItemType Directory -Path $releaseDirectory -Force | Out-Null
 if (Test-Path -LiteralPath $archivePath) {

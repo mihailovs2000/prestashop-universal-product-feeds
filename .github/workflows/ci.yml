@@ -21,4 +21,4 @@ jobs:
       - name: Build installer
         run: ./build.sh
       - name: Verify installer layout
-        run: unzip -Z1 release/universalfeeds-1.0.0.zip | grep -qx 'universalfeeds/universalfeeds.php'
+        run: unzip -Z1 release/universalfeeds-*.zip | grep -qx 'universalfeeds/universalfeeds.php'
