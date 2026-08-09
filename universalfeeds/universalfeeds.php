@@ -13,14 +13,24 @@ class UniversalFeeds extends Module
     const USE_REFERENCE_AS_MPN = 'UPF_REFERENCE_AS_MPN';
     const GOOGLE_CATEGORY_MAP = 'UPF_GOOGLE_CATEGORY_MAP';
 
-    private $channels = array('google', 'meta', 'kurpirkt', 'salidzini', 'ceno');
+    private $feedDefinitions = array(
+        'google' => array('format' => 'google', 'country' => 'LV', 'language' => 'lv', 'label' => 'Google Merchant Center — Latvia'),
+        'google_lt' => array('format' => 'google', 'country' => 'LT', 'language' => 'lt', 'label' => 'Google Merchant Center — Lithuania'),
+        'google_ee' => array('format' => 'google', 'country' => 'EE', 'language' => 'et', 'label' => 'Google Merchant Center — Estonia'),
+        'meta' => array('format' => 'meta', 'country' => 'LV', 'language' => 'lv', 'label' => 'Meta / Facebook Catalog — Latvia'),
+        'meta_lt' => array('format' => 'meta', 'country' => 'LT', 'language' => 'lt', 'label' => 'Meta / Facebook Catalog — Lithuania'),
+        'meta_ee' => array('format' => 'meta', 'country' => 'EE', 'language' => 'et', 'label' => 'Meta / Facebook Catalog — Estonia'),
+        'kurpirkt' => array('format' => 'kurpirkt', 'country' => 'LV', 'language' => 'lv', 'label' => 'KurPirkt.lv'),
+        'salidzini' => array('format' => 'salidzini', 'country' => 'LV', 'language' => 'lv', 'label' => 'Salidzini.lv'),
+        'ceno' => array('format' => 'ceno', 'country' => 'LV', 'language' => 'lv', 'label' => 'Ceno.lv'),
+    );
     private $errors = array();
 
     public function __construct()
     {
         $this->name = 'universalfeeds';
         $this->tab = 'advertising_marketing';
-        $this->version = '1.1.0';
+        $this->version = '1.2.0';
         $this->author = 'mihailovs2000';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -97,7 +107,7 @@ class UniversalFeeds extends Module
 
     public function getChannelConfig($channel, $suffix, $default = null)
     {
-        if (!in_array($channel, $this->channels, true)) {
+        if (!isset($this->feedDefinitions[$channel])) {
             return $default;
         }
 
@@ -113,7 +123,7 @@ class UniversalFeeds extends Module
 
     public function getFeedUrl($channel)
     {
-        if (!in_array($channel, $this->channels, true)) {
+        if (!isset($this->feedDefinitions[$channel])) {
             return '';
         }
 
@@ -184,7 +194,12 @@ class UniversalFeeds extends Module
 
     public function getChannels()
     {
-        return $this->channels;
+        return array_keys($this->feedDefinitions);
+    }
+
+    public function getFeedDefinition($channel)
+    {
+        return isset($this->feedDefinitions[$channel]) ? $this->feedDefinitions[$channel] : null;
     }
 
     private function getDefaults()
@@ -200,20 +215,22 @@ class UniversalFeeds extends Module
             self::GOOGLE_CATEGORY_MAP => '',
         );
 
-        foreach ($this->channels as $channel) {
+        foreach ($this->feedDefinitions as $channel => $definition) {
+            $profileLanguageId = (int) Language::getIdByIso($definition['language']);
+            if ($profileLanguageId < 1) {
+                $profileLanguageId = $languageId;
+            }
             $defaults[$this->channelKey($channel, 'ENABLED')] = 0;
-            $defaults[$this->channelKey($channel, 'LANG')] = $languageId;
+            $defaults[$this->channelKey($channel, 'LANG')] = $profileLanguageId;
             $defaults[$this->channelKey($channel, 'CURRENCY')] = $currencyId;
             $defaults[$this->channelKey($channel, 'OUT_OF_STOCK')] = 1;
             $defaults[$this->channelKey($channel, 'VARIANTS')] = 1;
+            if ($definition['format'] === 'google' || $definition['format'] === 'meta') {
+                $defaults[$this->channelKey($channel, 'COUNTRY')] = $definition['country'];
+                $defaults[$this->channelKey($channel, 'SHIPPING_PRICE')] = '';
+                $defaults[$this->channelKey($channel, 'DEFAULT_CATEGORY')] = '';
+            }
         }
-
-        $defaults[$this->channelKey('google', 'COUNTRY')] = 'LV';
-        $defaults[$this->channelKey('google', 'SHIPPING_PRICE')] = '';
-        $defaults[$this->channelKey('google', 'DEFAULT_CATEGORY')] = '';
-        $defaults[$this->channelKey('meta', 'COUNTRY')] = 'LV';
-        $defaults[$this->channelKey('meta', 'SHIPPING_PRICE')] = '';
-        $defaults[$this->channelKey('meta', 'DEFAULT_CATEGORY')] = '';
         $defaults[$this->channelKey('kurpirkt', 'DELIVERY_COST_RIGA')] = '';
         $defaults[$this->channelKey('kurpirkt', 'USED')] = 0;
         $defaults[$this->channelKey('salidzini', 'DELIVERY_LATVIJA')] = '';
@@ -268,7 +285,7 @@ class UniversalFeeds extends Module
             $validCurrencies[] = (int) $currency['id_currency'];
         }
 
-        foreach ($this->channels as $channel) {
+        foreach ($this->feedDefinitions as $channel => $definition) {
             $prefix = strtoupper($channel);
             $languageId = (int) Tools::getValue($this->channelKey($channel, 'LANG'));
             $currencyId = (int) Tools::getValue($this->channelKey($channel, 'CURRENCY'));
@@ -285,8 +302,11 @@ class UniversalFeeds extends Module
             $settings[$this->channelKey($channel, 'VARIANTS')] = (int) (bool) Tools::getValue($this->channelKey($channel, 'VARIANTS'), 0);
         }
 
-        foreach (array('google', 'meta') as $channel) {
-            $country = strtoupper(trim((string) Tools::getValue($this->channelKey($channel, 'COUNTRY'), 'LV')));
+        foreach ($this->feedDefinitions as $channel => $definition) {
+            if ($definition['format'] !== 'google' && $definition['format'] !== 'meta') {
+                continue;
+            }
+            $country = strtoupper(trim((string) Tools::getValue($this->channelKey($channel, 'COUNTRY'), $definition['country'])));
             if (!preg_match('/^[A-Z]{2}$/', $country) || !Country::getByIso($country)) {
                 $this->errors[] = sprintf($this->l('Invalid target country for %s.'), strtoupper($channel));
             }
@@ -366,13 +386,6 @@ class UniversalFeeds extends Module
 
     private function renderConfiguration()
     {
-        $labels = array(
-            'google' => 'Google Merchant Center',
-            'meta' => 'Meta / Facebook Catalog',
-            'kurpirkt' => 'KurPirkt.lv',
-            'salidzini' => 'Salidzini.lv',
-            'ceno' => 'Ceno.lv',
-        );
         $languages = Language::getLanguages(true);
         $currencies = Currency::getCurrencies(false, true, true);
         $values = array();
@@ -382,10 +395,12 @@ class UniversalFeeds extends Module
         }
 
         $channelData = array();
-        foreach ($this->channels as $channel) {
+        foreach ($this->feedDefinitions as $channel => $definition) {
             $channelData[$channel] = array(
                 'key' => $channel,
-                'label' => $labels[$channel],
+                'format' => $definition['format'],
+                'market' => $definition['country'],
+                'label' => $definition['label'],
                 'url' => $this->getFeedUrl($channel),
                 'enabled' => (bool) $values[$this->channelKey($channel, 'ENABLED')],
                 'language_key' => $this->channelKey($channel, 'LANG'),
@@ -393,6 +408,9 @@ class UniversalFeeds extends Module
                 'out_of_stock_key' => $this->channelKey($channel, 'OUT_OF_STOCK'),
                 'variants_key' => $this->channelKey($channel, 'VARIANTS'),
                 'enabled_key' => $this->channelKey($channel, 'ENABLED'),
+                'country_key' => $this->channelKey($channel, 'COUNTRY'),
+                'shipping_key' => $this->channelKey($channel, 'SHIPPING_PRICE'),
+                'category_key' => $this->channelKey($channel, 'DEFAULT_CATEGORY'),
             );
         }
 
@@ -412,12 +430,6 @@ class UniversalFeeds extends Module
             'upf_append_utm_key' => self::APPEND_UTM,
             'upf_reference_mpn_key' => self::USE_REFERENCE_AS_MPN,
             'upf_category_map_key' => self::GOOGLE_CATEGORY_MAP,
-            'upf_google_country_key' => $this->channelKey('google', 'COUNTRY'),
-            'upf_google_shipping_key' => $this->channelKey('google', 'SHIPPING_PRICE'),
-            'upf_google_category_key' => $this->channelKey('google', 'DEFAULT_CATEGORY'),
-            'upf_meta_country_key' => $this->channelKey('meta', 'COUNTRY'),
-            'upf_meta_shipping_key' => $this->channelKey('meta', 'SHIPPING_PRICE'),
-            'upf_meta_category_key' => $this->channelKey('meta', 'DEFAULT_CATEGORY'),
             'upf_kurpirkt_delivery_key' => $this->channelKey('kurpirkt', 'DELIVERY_COST_RIGA'),
             'upf_kurpirkt_used_key' => $this->channelKey('kurpirkt', 'USED'),
             'upf_salidzini_delivery_key' => $this->channelKey('salidzini', 'DELIVERY_LATVIJA'),

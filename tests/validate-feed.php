@@ -1,13 +1,14 @@
 <?php
 
 if ($argc !== 3) {
-    fwrite(STDERR, "Usage: php validate-feed.php <google|meta|kurpirkt|salidzini|ceno> <feed.xml>\n");
+    fwrite(STDERR, "Usage: php validate-feed.php <google[_lt|_ee]|meta[_lt|_ee]|kurpirkt|salidzini|ceno> <feed.xml>\n");
     exit(2);
 }
 
 $channel = strtolower($argv[1]);
 $file = $argv[2];
-if (!in_array($channel, ['google', 'meta', 'kurpirkt', 'salidzini', 'ceno'], true) || !is_file($file)) {
+$format = preg_replace('/_(?:lv|lt|ee)$/', '', $channel);
+if (!in_array($format, ['google', 'meta', 'kurpirkt', 'salidzini', 'ceno'], true) || !is_file($file)) {
     fwrite(STDERR, "Invalid channel or feed path.\n");
     exit(2);
 }
@@ -24,7 +25,7 @@ if (!$document->load($file, LIBXML_NONET | LIBXML_NOBLANKS)) {
 $errors = [];
 $ids = [];
 $root = $document->documentElement ? $document->documentElement->nodeName : '';
-if ($channel === 'ceno' && $root !== 'root') {
+if ($format === 'ceno' && $root !== 'root') {
     $errors[] = sprintf('Ceno feed root must be <root>, got <%s>.', $root);
 }
 $items = $document->getElementsByTagName('item');
@@ -33,7 +34,11 @@ if ($items->length === 0) {
 }
 
 foreach ($items as $index => $item) {
-    if ($channel === 'google' || $channel === 'meta') {
+    if ($format === 'google' || $format === 'meta') {
+        $languageNodes = $document->documentElement->getElementsByTagName('language');
+        if ($languageNodes->length !== 1 || trim($languageNodes->item(0)->textContent) === '') {
+            $errors[] = 'RSS feed must declare exactly one language.';
+        }
         $required = ['id', 'title', 'description', 'link', 'image_link', 'availability', 'price'];
         $namespace = 'http://base.google.com/ns/1.0';
         foreach ($required as $field) {
@@ -55,7 +60,7 @@ foreach ($items as $index => $item) {
             $errors[] = sprintf('Item %d price has an invalid format.', $index + 1);
         }
     } else {
-        $required = $channel === 'ceno'
+        $required = $format === 'ceno'
             ? ['name', 'link', 'price', 'category_full', 'in_stock', 'used']
             : ['name', 'link', 'price'];
         foreach ($required as $field) {
@@ -75,7 +80,7 @@ foreach ($items as $index => $item) {
         if ($price !== '' && !preg_match('/^[0-9]+(?:\.[0-9]{2})$/', $price)) {
             $errors[] = sprintf('Item %d price has an invalid format.', $index + 1);
         }
-        if ($channel === 'ceno') {
+        if ($format === 'ceno') {
             foreach (['delivery_cost_riga', 'delivery_latvija', 'delivery_latvijas_pasts', 'delivery_dpd_paku_bode', 'delivery_pasta_stacija', 'delivery_omniva', 'delivery_circlek', 'delivery_venipak', 'delivery_days_riga', 'delivery_days_latvija'] as $field) {
                 if ($item->getElementsByTagName($field)->length !== 1) {
                     $errors[] = sprintf('Item %d must contain exactly one %s tag.', $index + 1, $field);

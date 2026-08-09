@@ -12,7 +12,7 @@ The module generates standards-based feed URLs. It does not require a PrestaShop
 
 ## Why one module
 
-All five destinations use the same catalog facts: localized product copy, canonical product and category URLs, prices, availability, variants, images, brand and identifiers. A shared generator prevents the channels from disagreeing while every destination still has its own enable switch, language, currency and channel-specific fields.
+All five destinations use the same catalog facts: localized product copy, canonical product and category URLs, prices, availability, variants, images, brand and identifiers. A shared generator prevents the channels from disagreeing while every destination and Google/Meta target market still has its own URL, enable switch, language, currency and channel-specific fields.
 
 ## Features
 
@@ -21,6 +21,7 @@ All five destinations use the same catalog facts: localized product copy, canoni
 - multistore-aware configuration and cache files;
 - Google RSS 2.0 / Merchant Center namespace output;
 - Google-compatible Meta catalog RSS with Meta inventory/category fields;
+- independent Latvia, Lithuania and Estonia profiles for both Google and Meta, including localized landing-page URLs;
 - exact KurPirkt `<root><item>` structure;
 - exact Salidzini `<root><item>` structure and optional delivery/service fields;
 - dedicated Ceno.lv `<root><item>` structure with regular/sale prices, category hierarchy and its complete published delivery field set;
@@ -42,7 +43,7 @@ All five destinations use the same catalog facts: localized product copy, canoni
 
 ## Installation
 
-1. Download `universalfeeds-1.1.0.zip` from the latest release.
+1. Download `universalfeeds-1.2.0.zip` from the latest release.
 2. Open **Modules > Module Manager > Upload a module**.
 3. Upload and install the ZIP.
 4. Open **Universal Product Feeds > Configure**.
@@ -59,7 +60,7 @@ When variants are enabled, each product combination receives a stable ID such as
 
 ## Google and Meta
 
-The feed follows Google's current [RSS 2.0 product data source format](https://support.google.com/merchants/answer/14987622) and [product data specification](https://support.google.com/merchants/answer/7052112). Meta accepts scheduled catalog data feeds and Google-style product data; the Meta endpoint adds inventory and Facebook category fields while keeping the same portable RSS structure.
+The feed follows Google's current [RSS 2.0 product data source format](https://support.google.com/merchants/answer/14987622) and [product data specification](https://support.google.com/merchants/answer/7052112). Google and Meta each receive separate LV, LT and EE profiles so product copy and landing pages stay in the configured market language. The original `google` and `meta` URLs remain the Latvia profiles for backward compatibility. Meta accepts scheduled catalog data feeds and Google-style product data; the Meta endpoint adds inventory and Facebook category fields while keeping the same portable RSS structure.
 
 This module publishes catalog data only. It intentionally does not create advertising campaigns, inject Meta Pixel, send Conversions API events, or obtain Merchant Center/Meta account permissions.
 
@@ -103,6 +104,7 @@ Validate an exported feed:
 
 ```bash
 php tests/validate-feed.php google path/to/google-products.xml
+php tests/validate-feed.php google_lt path/to/google-lithuania-products.xml
 php tests/validate-feed.php salidzini path/to/salidzini-products.xml
 php tests/validate-feed.php ceno path/to/ceno-products.xml
 ```

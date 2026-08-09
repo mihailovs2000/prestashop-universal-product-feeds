@@ -134,35 +134,35 @@
         </div>
       </div>
 
-      {if $channel.key == 'google'}
+      {if $channel.format == 'google'}
         <div class="form-group">
           <label class="control-label col-lg-3">{l s='Target and shipping' mod='universalfeeds'}</label>
           <div class="col-lg-2">
-            <input type="text" maxlength="2" name="{$upf_google_country_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_google_country_key]|escape:'htmlall':'UTF-8'}" placeholder="LV">
+            <input type="text" maxlength="2" name="{$channel.country_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$channel.country_key]|escape:'htmlall':'UTF-8'}" placeholder="{$channel.market|escape:'htmlall':'UTF-8'}">
             <p class="help-block">{l s='Country ISO' mod='universalfeeds'}</p>
           </div>
           <div class="col-lg-2">
-            <input type="text" name="{$upf_google_shipping_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_google_shipping_key]|escape:'htmlall':'UTF-8'}" placeholder="3.50">
+            <input type="text" name="{$channel.shipping_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$channel.shipping_key]|escape:'htmlall':'UTF-8'}" placeholder="3.50">
             <p class="help-block">{l s='Optional shipping price' mod='universalfeeds'}</p>
           </div>
           <div class="col-lg-4">
-            <input type="text" maxlength="255" name="{$upf_google_category_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_google_category_key]|escape:'htmlall':'UTF-8'}" placeholder="888">
+            <input type="text" maxlength="255" name="{$channel.category_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$channel.category_key]|escape:'htmlall':'UTF-8'}" placeholder="888">
             <p class="help-block">{l s='Fallback Google product category' mod='universalfeeds'}</p>
           </div>
         </div>
-      {elseif $channel.key == 'meta'}
+      {elseif $channel.format == 'meta'}
         <div class="form-group">
           <label class="control-label col-lg-3">{l s='Target and shipping' mod='universalfeeds'}</label>
           <div class="col-lg-2">
-            <input type="text" maxlength="2" name="{$upf_meta_country_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_meta_country_key]|escape:'htmlall':'UTF-8'}" placeholder="LV">
+            <input type="text" maxlength="2" name="{$channel.country_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$channel.country_key]|escape:'htmlall':'UTF-8'}" placeholder="{$channel.market|escape:'htmlall':'UTF-8'}">
             <p class="help-block">{l s='Country ISO' mod='universalfeeds'}</p>
           </div>
           <div class="col-lg-2">
-            <input type="text" name="{$upf_meta_shipping_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_meta_shipping_key]|escape:'htmlall':'UTF-8'}" placeholder="3.50">
+            <input type="text" name="{$channel.shipping_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$channel.shipping_key]|escape:'htmlall':'UTF-8'}" placeholder="3.50">
             <p class="help-block">{l s='Optional shipping price' mod='universalfeeds'}</p>
           </div>
           <div class="col-lg-4">
-            <input type="text" maxlength="255" name="{$upf_meta_category_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$upf_meta_category_key]|escape:'htmlall':'UTF-8'}" placeholder="888">
+            <input type="text" maxlength="255" name="{$channel.category_key|escape:'htmlall':'UTF-8'}" value="{$upf_values[$channel.category_key]|escape:'htmlall':'UTF-8'}" placeholder="888">
             <p class="help-block">{l s='Fallback Google/Meta product category' mod='universalfeeds'}</p>
           </div>
         </div>

@@ -10,6 +10,7 @@ class UniversalFeedsProductFeedGenerator
 
     private $module;
     private $context;
+    private $feedKey;
     private $channel;
     private $language;
     private $currency;
@@ -20,18 +21,20 @@ class UniversalFeedsProductFeedGenerator
     private $exported = 0;
     private $skipped = 0;
 
-    public function __construct(UniversalFeeds $module, $channel)
+    public function __construct(UniversalFeeds $module, $feedKey)
     {
-        if (!in_array($channel, $module->getChannels(), true)) {
+        $definition = $module->getFeedDefinition($feedKey);
+        if (!is_array($definition)) {
             throw new InvalidArgumentException('Unsupported feed channel.');
         }
 
         $this->module = $module;
         $this->context = Context::getContext();
-        $this->channel = $channel;
+        $this->feedKey = $feedKey;
+        $this->channel = $definition['format'];
         $this->shopId = isset($this->context->shop->id) ? (int) $this->context->shop->id : (int) Configuration::get('PS_SHOP_DEFAULT');
-        $this->language = new Language((int) $module->getChannelConfig($channel, 'LANG', Configuration::get('PS_LANG_DEFAULT')));
-        $this->currency = new Currency((int) $module->getChannelConfig($channel, 'CURRENCY', Configuration::get('PS_CURRENCY_DEFAULT')));
+        $this->language = new Language((int) $module->getChannelConfig($feedKey, 'LANG', Configuration::get('PS_LANG_DEFAULT')));
+        $this->currency = new Currency((int) $module->getChannelConfig($feedKey, 'CURRENCY', Configuration::get('PS_CURRENCY_DEFAULT')));
         $this->categoryMap = $module->parseCategoryMap();
 
         if (!Validate::isLoadedObject($this->language) || !Validate::isLoadedObject($this->currency)) {
@@ -110,6 +113,10 @@ class UniversalFeedsProductFeedGenerator
         $writer->writeElement('title', $this->sanitize(Configuration::get('PS_SHOP_NAME')));
         $writer->writeElement('link', $this->getShopUrl());
         $writer->writeElement('description', $this->channel === 'google' ? 'Google Merchant Center product feed' : 'Meta/Facebook Catalog product feed');
+        $languageCode = isset($this->language->language_code) && $this->language->language_code !== ''
+            ? $this->language->language_code
+            : $this->language->iso_code;
+        $writer->writeElement('language', str_replace('_', '-', $languageCode));
 
         $this->forEachItem(function ($item) use ($writer) {
             if ($item['image_link'] === '') {
@@ -296,7 +303,7 @@ class UniversalFeedsProductFeedGenerator
                         ++$this->skipped;
                         continue;
                     }
-                    if (!$this->module->getChannelConfig($this->channel, 'OUT_OF_STOCK', 1) && $item['availability'] === 'out_of_stock') {
+                    if (!$this->module->getChannelConfig($this->feedKey, 'OUT_OF_STOCK', 1) && $item['availability'] === 'out_of_stock') {
                         ++$this->skipped;
                         continue;
                     }
@@ -310,7 +317,7 @@ class UniversalFeedsProductFeedGenerator
 
     private function buildProductItems(Product $product)
     {
-        $variantsEnabled = (bool) $this->module->getChannelConfig($this->channel, 'VARIANTS', 1);
+        $variantsEnabled = (bool) $this->module->getChannelConfig($this->feedKey, 'VARIANTS', 1);
         $combinations = $variantsEnabled ? $this->groupCombinations($product) : array();
         if (!$combinations) {
             return array($this->buildItem($product, 0, array()));
@@ -561,7 +568,7 @@ class UniversalFeedsProductFeedGenerator
             $utm = array(
                 'utm_source' => $this->channel === 'meta' ? 'facebook' : $this->channel,
                 'utm_medium' => 'product_feed',
-                'utm_campaign' => 'catalog',
+                'utm_campaign' => strpos($this->feedKey, '_') === false ? 'catalog' : 'catalog_' . substr($this->feedKey, strrpos($this->feedKey, '_') + 1),
             );
             $fragment = '';
             if (strpos($url, '#') !== false) {
@@ -637,17 +644,17 @@ class UniversalFeedsProductFeedGenerator
             return $mapped;
         }
 
-        return $this->sanitize($this->module->getChannelConfig($this->channel, 'DEFAULT_CATEGORY', ''));
+        return $this->sanitize($this->module->getChannelConfig($this->feedKey, 'DEFAULT_CATEGORY', ''));
     }
 
     private function writeShipping(XMLWriter $writer)
     {
-        $price = trim((string) $this->module->getChannelConfig($this->channel, 'SHIPPING_PRICE', ''));
+        $price = trim((string) $this->module->getChannelConfig($this->feedKey, 'SHIPPING_PRICE', ''));
         if ($price === '') {
             return;
         }
         $writer->startElementNS('g', 'shipping', self::GOOGLE_NAMESPACE);
-        $this->writeGoogleElement($writer, 'country', strtoupper((string) $this->module->getChannelConfig($this->channel, 'COUNTRY', 'LV')));
+        $this->writeGoogleElement($writer, 'country', strtoupper((string) $this->module->getChannelConfig($this->feedKey, 'COUNTRY', 'LV')));
         $this->writeGoogleElement($writer, 'service', 'Standard');
         $this->writeGoogleElement($writer, 'price', number_format((float) $price, 2, '.', '') . ' ' . $this->currency->iso_code);
         $writer->endElement();

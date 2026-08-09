@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Added separate Latvia, Lithuania and Estonia profiles for Google Merchant Center and Meta catalogs.
+- Each market profile has its own language, country, currency, catalog scope, shipping settings, URL and cache file.
+- Preserved the original Google/Meta Latvia URLs and settings during upgrades.
+
 ## 1.1.0
 
 - Added a dedicated Ceno.lv XML feed based on the published merchant format.
