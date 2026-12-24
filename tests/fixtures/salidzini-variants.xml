@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <item>
+    <name>USB kabelis, 1 m, melns</name>
+    <link>https://shop.example/cable?length=1m&amp;colour=black</link>
+    <price>9.90</price>
+    <model>CABLE-1-BK</model>
+    <mpn>CABLE-1-BK</mpn>
+    <ean>9520000000011</ean>
+    <in_stock>4</in_stock>
+    <delivery_latvija>2.50</delivery_latvija>
+    <delivery_days_latvija>3</delivery_days_latvija>
+    <used>0</used>
+    <adult>no</adult>
+  </item>
+  <item>
+    <name>USB kabelis, 1 m, balts</name>
+    <link>https://shop.example/cable?length=1m&amp;colour=white</link>
+    <price>10.90</price>
+    <model>CABLE-1-WH</model>
+    <mpn>CABLE-1-WH</mpn>
+    <ean>9520000000028</ean>
+    <in_stock>1</in_stock>
+    <delivery_latvija>2.50</delivery_latvija>
+    <delivery_days_latvija>3</delivery_days_latvija>
+    <used>0</used>
+    <adult>no</adult>
+  </item>
+</root>
