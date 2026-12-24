@@ -74,6 +74,24 @@ The generated XML follows the public merchant specifications:
 
 Prices must match the landing page. Configure delivery costs only when the same terms are visible and genuinely available to customers.
 
+### Check two Salidzini variants before sharing a feed
+
+Run the validator on the [two-colour sample](tests/fixtures/salidzini-variants.xml) first. It uses fictional products and example URLs. Expect two items and `"valid": true`. Then run the same check on a private copy of your own export.
+
+```bash
+php tests/validate-feed.php salidzini tests/fixtures/salidzini-variants.xml
+```
+
+Try copying the black cable's link over the white cable's link in a local copy. The validator should report a duplicate identifier for item 2. Restore the link and copy only the EAN instead. The basic check will still pass because it uses the link as the identifier for this channel.
+
+Check these details against your shop before enabling imports:
+
+- Open each link. It should select the right colour at the exported price. A combination without a valid identifier can inherit the parent GTIN, so check the barcode on each variant.
+- Check backorders. With zero physical stock and orders allowed, the generator exports `<in_stock>1</in_stock>`. Confirm how the recipient displays that item and its delivery time.
+- Check currency and delivery separately. In the example the black cable costs EUR 9.90 plus EUR 2.50 for delivery, for a total of EUR 12.40. The XML price has no currency suffix.
+
+For example, the [PriceInfo.lv merchant form](https://priceinfo.lv/merchants/connect) offers **Salidzini tipa XML** as a field mapping. If you use it, confirm currency, VAT treatment and the two variant matches in a small test import. Keep token-bearing feed URLs out of public issues.
+
 ## Category mapping
 
 Enter one PrestaShop category ID and Google taxonomy value per line:
